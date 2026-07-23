@@ -1,19 +1,14 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import Nav from '@/components/Nav';
-import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
   title: {
-    default: 'CodeCanva — Websites, Branding & AI Built to Grow Businesses',
+    default: 'CodeCanva — Websites, Branding & AI',
     template: '%s | CodeCanva',
   },
   description:
-    'CodeCanva is a creative studio building beautiful websites, brand identities, and AI-powered tools for businesses that want to grow.',
-  openGraph: {
-    siteName: 'CodeCanva',
-    type: 'website',
-  },
+    'CodeCanva is a creative studio building websites, brand identities, and AI tools for growing businesses.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -25,8 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Nav />
-        <main>{children}</main>
-        <Footer />
+        {children}
       </body>
     </html>
   );

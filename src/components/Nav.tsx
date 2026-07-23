@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-const links = [
+const LINKS = [
   { href: '/work',     label: 'Work' },
   { href: '/services', label: 'Services' },
   { href: '/about',    label: 'About' },
@@ -12,20 +12,21 @@ const links = [
 ];
 
 export default function Nav() {
-  const pathname = usePathname();
+  const pathname  = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open,     setOpen]     = useState(false);
 
+  /* Scrolled border */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const handler = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
   }, []);
 
-  // Close menu on route change
-  useEffect(() => { setOpen(false); }, [pathname]);
+  /* Close on navigation */
+  useEffect(() => setOpen(false), [pathname]);
 
-  // Lock body scroll when mobile menu is open
+  /* Lock body scroll when overlay is open */
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -33,35 +34,53 @@ export default function Nav() {
 
   return (
     <>
-      <nav className={`nav${scrolled ? ' scrolled' : ''}`}>
-        <div className="container nav__inner">
-          <Link href="/" className="nav__logo">CodeCanva</Link>
+      <header className={`nav${scrolled ? ' nav--scrolled' : ''}`}>
+        <div className="wrap nav__inner">
 
-          <ul className="nav__links">
-            {links.map(l => (
-              <li key={l.href}>
-                <Link href={l.href} className={pathname.startsWith(l.href) ? 'active' : ''}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Link href="/" className="nav__logo" aria-label="CodeCanva — Home">
+            CodeCanva
+          </Link>
 
+          {/* Desktop */}
+          <nav aria-label="Primary navigation">
+            <ul className="nav__links">
+              {LINKS.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    data-active={pathname.startsWith(href) ? 'true' : undefined}
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Mobile trigger */}
           <button
-            className={`nav__burger${open ? ' open' : ''}`}
+            className="nav__burger"
             onClick={() => setOpen(v => !v)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
+            aria-controls="mobile-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
           >
             <span /><span /><span />
           </button>
-        </div>
-      </nav>
 
-      {/* Mobile full-screen menu */}
-      <nav className={`nav__mobile${open ? ' open' : ''}`} aria-hidden={!open}>
-        {links.map(l => (
-          <Link key={l.href} href={l.href}>{l.label}</Link>
+        </div>
+      </header>
+
+      {/* Mobile overlay */}
+      <nav
+        id="mobile-nav"
+        className="nav__overlay"
+        data-open={open ? 'true' : 'false'}
+        aria-hidden={!open}
+        aria-label="Mobile navigation"
+      >
+        {LINKS.map(({ href, label }) => (
+          <Link key={href} href={href}>{label}</Link>
         ))}
       </nav>
     </>

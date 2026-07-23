@@ -136,6 +136,83 @@ This file is the single source of truth for all project listings on the Home pag
 
 ---
 
+# Editorial Design Language (non-negotiable)
+
+CodeCanva is NOT a standard agency website. It is a digital brand experience.
+
+Every section must feel intentionally art-directed — like a page from a premium design magazine.
+
+References: Dentsu Creative, TYO Recruit.
+
+## What this means in practice
+
+**Typography is the design.**
+- Headlines at 80–140px (fluid via clamp)
+- Body at 16–18px
+- Hairline separators: 0.5px–1px
+- Enormous margins and padding
+- Very few colours — restraint is premium
+
+**Every section has its own composition.**
+Do not repeat the same layout pattern (heading → paragraph → button → image).
+Each section should feel individually designed.
+
+**Projects are an exhibition, not a card grid.**
+- Large screenshots at different sizes
+- Some occupy 70% width, some 30%
+- Different vertical offsets
+- Visual asymmetry
+- Some appear alone, some in pairs
+- No uniform grid
+
+**Services look like Dentsu's numbered list.**
+```
+01  Websites            +
+
+02  Branding            +
+
+03  AI Experiences      +
+
+04  Automation          +
+```
+Full viewport width. Hairline separators. Huge typography. Lots of breathing room.
+When expanded, the content reveals beautifully — not a standard accordion collapse.
+
+**Motion supports content — it is not the content.**
+- No random animations
+- No flashy entrance effects
+- Subtle: a gentle fade, a slow image reveal
+- CSS transitions only — no GSAP
+
+**Navigation is intentionally boring.**
+Just the wordmark and four links.
+No morphing, no floating effects, no hover magic.
+Clean. Confident. Invisible.
+
+## What to avoid
+
+- Generic hero → cards → accordion → footer templates
+- Repeated section patterns
+- Symmetrical uniform grids
+- Decorative animations that don't serve the content
+- Any layout that looks like a starter template
+
+## Build order
+
+Build one section at a time. Do not scaffold the entire site in one pass.
+
+1. Navigation → review
+2. Hero → review
+3. Work exhibition → review
+4. Services → review
+5. About → review
+6. Contact → review
+7. Footer → review
+
+For mobile, redesign the composition — do not simply stack the desktop layout.
+
+---
+
 # Design Rules
 
 - Typography, spacing, alignment, and rhythm over animation.
