@@ -1,66 +1,64 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import projects from '@/data/projects';
+
+export const metadata: Metadata = {
+  title: 'CodeCanva — Websites, Branding & AI Built to Grow Businesses',
+  description:
+    'CodeCanva is a creative studio building websites, brand identities, and AI tools for growing businesses.',
+};
 
 export default function Home() {
+  const featured = projects.slice(0, 3);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      {/* Hero */}
+      <section className="hero">
+        <p className="hero__eyebrow fade-up">Creative Studio</p>
+        <h1 className="hero__title fade-up fade-up-2">
+          Websites.<br />Branding.<br /><em>AI.</em>
+        </h1>
+        <p className="hero__sub fade-up fade-up-3">
+          We build digital products that help businesses grow — beautiful, fast, and built to convert.
+        </p>
+        <Link href="/work" className="hero__cta fade-up fade-up-4">
+          View Work
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </Link>
+        <div className="hero__scroll fade-up fade-up-4">
+          <span className="hero__scroll-line" />
+          <span>Selected Work</span>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Selected Work */}
+      <section className="work-section">
+        <div className="work-header">
+          <div>
+            <p className="section-label">Selected Work</p>
+            <h2 className="section-title">Recent Projects</h2>
+          </div>
+          <Link href="/work">View all work →</Link>
         </div>
-      </main>
-    </div>
+
+        <div className="work-grid">
+          {featured.map(p => (
+            <Link key={p.href} href={p.href} className="card">
+              <div className="card__img-wrap" style={{ position: 'relative' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.image} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              </div>
+              <div className="card__meta">
+                <span className="card__title">{p.title}</span>
+                <span className="card__cat">{p.category}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
