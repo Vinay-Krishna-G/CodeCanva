@@ -1,64 +1,43 @@
 'use client';
 
-/**
- * The uploaded reference image is the ground truth.
- * Reproduce its composition as closely as possible.
- * The current implementation is only a starting point, not the desired result.
- *
- * Reference observations:
- * – Dark background with dense backtick field filling the ENTIRE hero
- * – N occupies roughly right 45% of viewport, full hero height
- * – Each N stroke is 6-8 particles wide (true volumetric mass)
- * – Gradient: orange (top) → pink/magenta → purple → cyan (bottom)
- * – Background particles clearly visible at ~15% opacity around the N
- * – Particles inside N are bright (80-95% opacity)
- * – Particle size: ~10-11px monospace backtick — clearly readable
- * – Grid spacing: ~11px — very dense, field feels alive
- */
-
 import React, { useEffect, useRef } from 'react';
 import { useMotion } from '../providers/MotionProvider';
 import { PointerEngine } from '../scene/PointerEngine';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// N SILHOUETTE — geometric test, returns t ∈ [0,1] (vertical, top→bottom)
-// or null if the point is outside the N.
-//
-// The N is composed of three thick strokes:
-//   1. Left vertical bar
-//   2. Diagonal (TL → BR)
-//   3. Right vertical bar
-//
-// SW = stroke thickness in pixels (must be large — 6-8× grid spacing)
+// N SILHOUETTE & TARGET GENERATOR
+// Anchored strictly on the right side of the hero (x >= 0.58 width)
 // ─────────────────────────────────────────────────────────────────────────────
 function getNMembership(
   ox: number, oy: number,
   cx: number, cy: number,
   W:  number, H:  number,
   SW: number
-): number | null {
+): { t: number; targetX: number; targetY: number } | null {
   const x  = ox - cx;
   const y  = oy - cy;
   const hw = W / 2;
   const hh = H / 2;
 
-  // Bounding box early-exit
   if (x < -hw || x > hw || y < -hh || y > hh) return null;
 
-  // t = 0 at top, 1 at bottom — used for gradient mapping
   const t = (y + hh) / H;
 
-  // Left vertical stroke
-  if (x <= -hw + SW) return t;
+  // Left stroke
+  if (x <= -hw + SW) {
+    return { t, targetX: ox, targetY: oy };
+  }
 
-  // Right vertical stroke
-  if (x >= hw - SW) return t;
+  // Right stroke
+  if (x >= hw - SW) {
+    return { t, targetX: ox, targetY: oy };
+  }
 
-  // Diagonal stroke: from centre of left stroke top → centre of right stroke bottom
-  const aX = -hw + SW / 2;   // start X
-  const aY = -hh;             // start Y (top)
-  const bX =  hw - SW / 2;   // end X
-  const bY =  hh;             // end Y (bottom)
+  // Diagonal stroke
+  const aX = -hw + SW / 2;
+  const aY = -hh;
+  const bX =  hw - SW / 2;
+  const bY =  hh;
   const dX = bX - aX;
   const dY = bY - aY;
   const dL = Math.sqrt(dX * dX + dY * dY);
@@ -68,23 +47,26 @@ function getNMembership(
 
   if (proj >= 0 && proj <= 1) {
     const perp = Math.abs(dY * px - dX * py) / dL;
-    if (perp <= SW / 2) return t;
+    if (perp <= SW / 2) {
+      return { t, targetX: ox, targetY: oy };
+    }
   }
 
   return null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// 4-STOP GRADIENT  #FF6A00 → #FF3CAC → #7C3AED → #06B6D4
-// Matches reference: orange top → pink/magenta → purple → cyan bottom
-// ─────────────────────────────────────────────────────────────────────────────
+// Pseudo-random helper seeded by coordinate
+function pseudoRandom(x: number, y: number): number {
+  return Math.sin(x * 12.9898 + y * 78.233) * 43758.5453 % 1;
+}
+
+// ─── 4-STOP GRADIENT (#FF6A00 → #FF3CAC → #7C3AED → #06B6D4) ────────────────
 function nGradient(t: number, alpha: number): string {
-  // Palette stops at t = 0, 0.33, 0.67, 1.0
   const stops = [
-    [255, 106,   0],   // #FF6A00  orange
-    [255,  60, 172],   // #FF3CAC  pink/magenta
-    [124,  58, 237],   // #7C3AED  purple
-    [  6, 182, 212],   // #06B6D4  cyan
+    [255, 106,   0],
+    [255,  60, 172],
+    [124,  58, 237],
+    [  6, 182, 212],
   ];
 
   const scaled = t * (stops.length - 1);
@@ -100,15 +82,24 @@ function nGradient(t: number, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-// Ken Perlin smootherstep — C² continuous
+// Ken Perlin smootherstep
 function smootherstep(t: number): number {
   t = Math.max(0, Math.min(1, t));
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// COMPONENT
-// ─────────────────────────────────────────────────────────────────────────────
+interface DynamicParticle {
+  ox: number; // grid rest X
+  oy: number; // grid rest Y
+  x: number;  // current physics X
+  y: number;  // current physics Y
+  vx: number; // velocity X
+  vy: number; // velocity Y
+  nTarget: { t: number; targetX: number; targetY: number } | null;
+  delay: number; // staggered arrival delay [0..1]
+  noiseOffset: number;
+}
+
 export default function ParticleLayer() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { mouse, viewport, tier } = useMotion();
@@ -120,7 +111,6 @@ export default function ParticleLayer() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // ── High-DPI canvas ──────────────────────────────────────────────
     const dpr = window.devicePixelRatio || 1;
     canvas.width  = viewport.width  * dpr;
     canvas.height = viewport.height * dpr;
@@ -128,54 +118,56 @@ export default function ParticleLayer() {
     canvas.style.height = `${viewport.height}px`;
 
     const isMobile = tier === 'low';
-
-    // ── Grid density ─────────────────────────────────────────────────
-    // Reference shows dense field filling entire hero.
-    // 11px → ~7400 particles at 1280×716. Dense but manageable.
-    // Mobile uses sparser 22px grid without N formation.
     const SPACING = isMobile ? 22 : 11;
+
+    // Localized physics repulsion engine (small radius, magnetic field feel)
     const engine  = new PointerEngine(
-      isMobile ? 120 : 170,
-      isMobile ? 0.08 : 0.11
+      isMobile ? 80 : 130, // reduced repulsion radius (magnetic field, not spotlight)
+      isMobile ? 0.08 : 0.12
     );
     engine.initGrid(viewport.width, viewport.height, SPACING);
     engineRef.current = engine;
 
-    const particles = engine.particles;
-    const len       = particles.length;
+    const baseParticles = engine.particles;
+    const len           = baseParticles.length;
 
-    // ── N geometry — matching reference proportions ──────────────────
-    // Reference: N is very tall, occupying ~70% of hero height.
-    // Stroke width is thick — ~7 particle columns wide at 11px = 77px.
-    const ZONE_X = viewport.width  * 0.55;   // cursor must cross right 45%
-    const N_H    = viewport.height * 0.72;   // very tall
-    const N_W    = N_H * 0.66;               // proportional width
-    const N_CX   = viewport.width  * 0.775;  // centered in right zone
-    const N_CY   = viewport.height * 0.48;   // slightly above center
-    const SW     = Math.max(70, SPACING * 7); // 7 columns thick = ~77px
+    // N geometry — strictly anchored on right 40% of hero canvas
+    const ZONE_X = viewport.width  * 0.58; // activation boundary (right half)
+    const N_H    = viewport.height * 0.68;
+    const N_W    = N_H * 0.62;
+    const N_CX   = viewport.width  * 0.78; // anchored right canvas focal point
+    const N_CY   = viewport.height * 0.48;
+    const SW     = Math.max(70, SPACING * 7);
 
-    // ── Pre-compute N membership (once, at setup) ────────────────────
-    const nMem: (number | null)[] = new Array(len).fill(null);
-    if (!isMobile) {
-      for (let i = 0; i < len; i++) {
-        nMem[i] = getNMembership(
-          particles[i].ox, particles[i].oy,
-          N_CX, N_CY, N_W, N_H, SW
-        );
-      }
+    // Build dynamic particle objects
+    const dynamicParticles: DynamicParticle[] = [];
+    for (let i = 0; i < len; i++) {
+      const bp = baseParticles[i];
+      const nTarget = isMobile ? null : getNMembership(bp.ox, bp.oy, N_CX, N_CY, N_W, N_H, SW);
+      const delay = Math.abs(pseudoRandom(bp.ox, bp.oy));
+
+      dynamicParticles.push({
+        ox: bp.ox,
+        oy: bp.oy,
+        x: bp.ox,
+        y: bp.oy,
+        vx: 0,
+        vy: 0,
+        nTarget,
+        delay,
+        noiseOffset: pseudoRandom(bp.oy, bp.ox) * 100,
+      });
     }
 
-    // ── Mutable animation state ──────────────────────────────────────
     let rafId: number;
     let localX      = mouse.x;
     let localY      = mouse.y;
-    let nActivation = 0;   // 0 = field, 1 = N fully formed
+    let nActivation = 0;
     let lastFrameTs = performance.now();
 
     const lastMoveRef  = { current: Date.now() };
     const prevMouseRef = { current: { x: mouse.targetX, y: mouse.targetY } };
 
-    // ── Render ────────────────────────────────────────────────────────
     const render = (frameTs: number) => {
       const dt = Math.min((frameTs - lastFrameTs) / 1000, 0.05);
       lastFrameTs = frameTs;
@@ -199,96 +191,115 @@ export default function ParticleLayer() {
       const idleFactor = idleMs > 2000 ? Math.min(1, (idleMs - 2000) / 1500) : 0;
       const time       = nowMs * 0.001;
 
-      // Smooth cursor
       localX += (targetX - localX) * 0.08;
       localY += (targetY - localY) * 0.08;
       engine.update(localX, localY);
 
-      // ── N activation — ramp in 800ms, dissolve 1100ms ─────────────
+      // Activation state (attraction active when cursor in right zone)
       const inZone = !isMobile && localX > ZONE_X;
-      nActivation  = Math.max(0, Math.min(1,
-        nActivation + (inZone ? dt / 0.80 : -dt / 1.10)
+      nActivation = Math.max(0, Math.min(1,
+        nActivation + (inZone ? dt / 0.85 : -dt / 1.10)
       ));
-      const eased = smootherstep(nActivation);
+      const globalEased = smootherstep(nActivation);
 
-      // ── Theme ──────────────────────────────────────────────────────
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      // Idle: invisible. Only cursor proximity and N formation reveal particles.
+
       const idleOpacity = 0.0;
-      const baseC        = isDark ? 160 : 100;  // glyph shade when cursor-near
-      const hotC         = isDark ? 240 :   5;   // glyph shade at cursor center
+      const baseC       = isDark ? 160 : 60;
+      const hotC        = isDark ? 240 : 10;
+      
+      // REDUCED INTERACTION RADIUS (~60% smaller: 130px vs 220px/420px)
+      // Magnetic field, no circular spotlight reveal
+      const INTERACT = 130; 
 
-      const INTERACT = 220; // cursor interaction radius (px)
-
-      // ── Font — 16px bold: unmistakably visible backtick characters ─
       ctx.textAlign    = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = `bold 16px "SF Mono","JetBrains Mono","IBM Plex Mono","Fira Code",monospace`;
+      ctx.font = `bold 20px "SF Mono","JetBrains Mono","IBM Plex Mono","Fira Code",monospace`;
 
       for (let i = 0; i < len; i++) {
-        const p  = particles[i];
+        const dp = dynamicParticles[i];
+        const bp = baseParticles[i];
 
-        // ── Cursor proximity ───────────────────────────────────────
-        const dx     = p.x - localX;
-        const dy     = p.y - localY;
-        const dist   = Math.hypot(dx, dy);
-        const isNear = dist < INTERACT;
-        let   factor = 0;
-        let   opacity = idleOpacity;
+        // Particle attraction physics towards N target or home position
+        let desiredX = bp.x;
+        let desiredY = bp.y;
 
-        if (isNear) {
-          factor = (INTERACT - dist) / INTERACT;
-          if      (factor <= 0.12) opacity = idleOpacity + (factor / 0.12) * 0.08;
-          else if (factor <= 0.40) opacity = (idleOpacity + 0.08) + ((factor - 0.12) / 0.28) * 0.28;
-          else                     opacity = (idleOpacity + 0.36) + ((factor - 0.40) / 0.60) * 0.50;
+        // Individual particle activation with staggered delay (waves of arrival)
+        const particleEased = smootherstep(
+          Math.max(0, Math.min(1, (nActivation - dp.delay * 0.45) / 0.55))
+        );
+
+        if (dp.nTarget && particleEased > 0) {
+          // Attracted toward N target on right side
+          desiredX = dp.nTarget.targetX;
+          desiredY = dp.nTarget.targetY;
         }
 
-        // ── N silhouette ───────────────────────────────────────────
-        const nT = nMem[i];
+        // Add subtle living organic noise float motion
+        const floatX = Math.sin(time * 2.2 + dp.noiseOffset) * 1.5;
+        const floatY = Math.cos(time * 1.8 + dp.noiseOffset) * 1.5;
+        desiredX += floatX;
+        desiredY += floatY;
 
-        if (nT !== null && eased > 0) {
-          // Particle is inside the N.
-          //
-          // It stays exactly at its grid position — no movement.
-          // The N appears because these particles go from ~16% to ~90% opacity,
-          // transitioning from monochrome to gradient color.
-          //
-          // This produces the "volumetric cloud" effect:
-          // every backtick inside the N silhouette becomes bright,
-          // and the dense 11px grid gives enough particles that
-          // each stroke has 6-7 particles of mass.
+        // Physics integration (velocity + spring attraction + damping)
+        const forceX = (desiredX - dp.x) * 12;
+        const forceY = (desiredY - dp.y) * 12;
+        dp.vx = (dp.vx + forceX * dt) * 0.82;
+        dp.vy = (dp.vy + forceY * dt) * 0.82;
+        dp.x += dp.vx * dt;
+        dp.y += dp.vy * dt;
 
-          const nOpacity     = idleOpacity + eased * 0.68;  // → 0.98 at full
+        // Proximity to cursor calculation with smooth Gaussian/smootherstep falloff
+        const dx = dp.x - localX;
+        const dy = dp.y - localY;
+        const dist = Math.hypot(dx, dy);
+        
+        // Smooth Gaussian falloff so no circular spotlight boundary is visible
+        let factor = 0;
+        let opacity = idleOpacity;
+
+        if (dist < INTERACT) {
+          // Gaussian-like smooth falloff (1.0 at cursor -> 0.0 at edge)
+          const normDist = dist / INTERACT;
+          factor = Math.exp(-3.5 * normDist * normDist); // smooth bell curve
+          opacity = idleOpacity + factor * 0.70;
+        }
+
+        const currentSpeed = Math.hypot(dp.vx, dp.vy);
+
+        if (dp.nTarget && particleEased > 0) {
+          const nOpacity = idleOpacity + particleEased * 0.85;
           const finalOpacity = Math.max(opacity, nOpacity);
 
-          // Gradient starts appearing early (eased > 0.05) for a smooth colour reveal
-          ctx.fillStyle = eased > 0.05
-            ? nGradient(nT, finalOpacity)
+          if (!isDark && currentSpeed > 2.0 && particleEased < 0.95) {
+            ctx.shadowColor = 'rgba(124, 58, 237, 0.4)';
+            ctx.shadowBlur = Math.min(8, currentSpeed * 0.15);
+          } else {
+            ctx.shadowBlur = 0;
+          }
+
+          ctx.fillStyle = particleEased > 0.05
+            ? nGradient(dp.nTarget.t, finalOpacity)
             : (() => {
                 const c = Math.round(baseC + (hotC - baseC) * factor);
                 return `rgba(${c},${c},${c},${finalOpacity})`;
               })();
-
         } else {
-          // Regular background particle — always visible, monochrome.
-          //
-          // Dim very slightly when N forms (max 22% reduction) to boost N contrast
-          // while keeping surrounding field visible (matches reference).
-          const dimmed       = opacity * (1 - eased * 0.22);
-          let   finalOpacity = dimmed;
+          ctx.shadowBlur = 0;
+          const dimmed = opacity * (1 - globalEased * 0.22);
+          let finalOpacity = dimmed;
 
-          // Subtle idle breathing
-          if (idleFactor > 0 && isNear) {
-            const pulse = Math.sin(time * 1.8 + p.ox * 0.04) * 0.04 * idleFactor;
-            finalOpacity = Math.max(0.01, Math.min(1, dimmed + pulse));
+          if (idleFactor > 0 && dist < INTERACT) {
+            const pulse = Math.sin(time * 1.8 + dp.ox * 0.04) * 0.04 * idleFactor;
+            finalOpacity = Math.max(0.0, Math.min(1, dimmed + pulse));
           }
 
           const c = Math.round(baseC + (hotC - baseC) * factor);
           ctx.fillStyle = `rgba(${c},${c},${c},${finalOpacity})`;
         }
 
-        // Draw backtick at the physics position (includes cursor repulsion from engine)
-        ctx.fillText('`', p.x, p.y);
+        // Draw backtick character
+        ctx.fillText('`', dp.x, dp.y);
       }
 
       rafId = requestAnimationFrame(render);
@@ -296,7 +307,6 @@ export default function ParticleLayer() {
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-
   }, [viewport, mouse, tier]);
 
   return (
