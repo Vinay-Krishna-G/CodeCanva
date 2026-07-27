@@ -1,7 +1,18 @@
 :root {
   --font:                 'Inter', system-ui, sans-serif;
+  --font-mono:            'SF Mono', 'JetBrains Mono', 'IBM Plex Mono', 'Fira Code', monospace;
   --nav-h:                72px;
   --gutter:               clamp(1.25rem, 5vw, 4.5rem);
+  --max-width:            1440px;
+
+  /* Spacing Scale (8 / 16 / 24 / 48 / 96 / 160px) */
+  --space-8:              0.5rem;
+  --space-16:             1rem;
+  --space-24:             1.5rem;
+  --space-48:             3rem;
+  --space-96:             6rem;
+  --space-160:            10rem;
+  --section-pad-y:        clamp(6rem, 12vh, 10rem);
 
   /* Z-Index Hierarchy Layer Stack */
   --z-background:         1;

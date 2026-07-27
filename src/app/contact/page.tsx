@@ -28,7 +28,7 @@ export default function ContactPage() {
         <div className="contact-channels-list">
           <div className="contact-channel-row">
             <span className="channel-label">Email</span>
-            <a href="mailto:hello@codecanva.com" className="channel-link">hello@codecanva.com ↗</a>
+            <a href="mailto:hello@navyug.studio" className="channel-link">hello@navyug.studio ↗</a>
           </div>
           <div className="contact-channel-row">
             <span className="channel-label">WhatsApp</span>

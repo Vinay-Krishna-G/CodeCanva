@@ -136,7 +136,7 @@ export default function AboutPage() {
           Good work<br />starts with<br />good conversations.
         </h2>
         <div className="about-closing-links">
-          <a href="mailto:hello@codecanva.com">hello@codecanva.com</a>
+          <a href="mailto:hello@navyug.studio">hello@navyug.studio</a>
           <a href="https://wa.me/91XXXXXXXXXX" target="_blank" rel="noreferrer">WhatsApp</a>
         </div>
       </section>

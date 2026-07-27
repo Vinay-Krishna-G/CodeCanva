@@ -1,192 +1,106 @@
 'use client';
 
-import { useRef } from 'react';
-import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import { projects } from '@/content/projects';
-
-// Register ScrollTrigger plugin
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
+import { useRef, useState, useEffect } from 'react';
+import { projects } from '@/data/projects';
+import ProgressIndicator from './ProgressIndicator';
+import ProjectContent from './ProjectContent';
+import BrowserMockup from './BrowserMockup';
 
 export default function Work() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [progressPercent, setProgressPercent] = useState(0);
 
-  // Group single projects and pair projects
-  const asymmetricProject = projects.find(p => p.layout === 'asymmetric');
-  const offsetProject = projects.find(p => p.layout === 'offset');
-  const cinematicProject = projects.find(p => p.layout === 'cinematic');
-  const pairProjects = projects.filter(p => p.layout === 'pair');
+  // Scroll Controller: calculates normalized progress through sticky section
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!scrollContainerRef.current) return;
+      const rect = scrollContainerRef.current.getBoundingClientRect();
+      const scrollableHeight = rect.height - window.innerHeight;
+      if (scrollableHeight <= 0) return;
 
-  useGSAP(() => {
-    // Select all reveal elements
-    const reveals = containerRef.current?.querySelectorAll('.gsap-reveal');
-    if (!reveals) return;
+      // 0.0 when top hits top of viewport, 1.0 when bottom hits bottom of viewport
+      const rawProgress = -rect.top / scrollableHeight;
+      const clampedProgress = Math.max(0, Math.min(1, rawProgress));
+      
+      const percent = Math.round(clampedProgress * 100);
+      const computedIndex = Math.min(
+        projects.length - 1,
+        Math.floor(clampedProgress * projects.length)
+      );
 
-    const mm = gsap.matchMedia();
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('[Sticky Work Architecture Debug]', {
+          containerTop: rect.top,
+          containerHeight: rect.height,
+          viewportHeight: window.innerHeight,
+          scrollY: window.scrollY,
+          progress: clampedProgress,
+          activeProject: projects[computedIndex]?.title,
+        });
+      }
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      reveals.forEach((el) => {
-        gsap.fromTo(
-          el,
-          {
-            opacity: 0,
-            y: 40,
-            scale: 0.98,
-          },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 1.2,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%',
-              toggleActions: 'play none none none',
-            },
-          }
-        );
-      });
+      setProgressPercent(percent);
+      setActiveIndex(computedIndex);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Handler to jump to a specific project by scrolling the page
+  const handleSelectProject = (index: number) => {
+    if (!scrollContainerRef.current) return;
+    const rect = scrollContainerRef.current.getBoundingClientRect();
+    const scrollableHeight = rect.height - window.innerHeight;
+    const targetFraction = (index + 0.5) / projects.length; // middle of project interval
+    const targetScrollTop = window.scrollY + rect.top + targetFraction * scrollableHeight;
+
+    window.scrollTo({
+      top: targetScrollTop,
+      behavior: 'smooth',
     });
+  };
 
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      reveals.forEach((el) => {
-        gsap.set(el, { opacity: 1, y: 0, scale: 1 });
-      });
-    });
-  }, { scope: containerRef });
+  const activeProject = projects[activeIndex] || projects[0];
 
   return (
-    <section className="exhibition-wrap" id="work" ref={containerRef} aria-label="Selected Work Exhibition">
-      
+    <section className="work-showcase" id="work">
       {/* Intro Header */}
-      <header className="exhibition-intro gsap-reveal">
-        <span className="label">Selected Work</span>
-        <span className="label">{projects.length} Exhibition Pieces</span>
-      </header>
-
-      {/* ────────────────────────────────────────────────────────
-         PHASE 1: Maison Elara (Asymmetric Left-heavy Layout)
-      ──────────────────────────────────────────────────────── */}
-      {asymmetricProject && (
-        <div className="exhibit-asymmetric gsap-reveal">
-          <Link href={asymmetricProject.href} className="exhibit-item" aria-label={asymmetricProject.title}>
-            <div className="exhibit-img-container">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asymmetricProject.image} alt={asymmetricProject.title} loading="eager" />
-            </div>
-            <div className="exhibit-caption-box">
-              <div className="exhibit-meta-row">
-                <span>01 — {asymmetricProject.category}</span>
-                <span>{asymmetricProject.year}</span>
-              </div>
-              <h2 className="exhibit-title">{asymmetricProject.title}</h2>
-              <p className="exhibit-story">{asymmetricProject.story}</p>
-              <span className="exhibit-view-cta">View case study →</span>
-            </div>
-          </Link>
-          <div /> {/* Empty column to balance grid */}
+      <div className="work-showcase__header">
+        <div className="work-showcase__header-inner">
+          <span className="label">Selected Work</span>
+          <h2 className="work-showcase__heading">
+            Building products that solve <br />
+            real business problems.
+          </h2>
         </div>
-      )}
+      </div>
 
-      {/* Vertical Rhythm Whitespace Pause */}
-      <div className="editorial-spacer editorial-spacer--long" />
+      {/* Sticky Storytelling Stage Container (Pinned viewport section) */}
+      <div className="work-showcase__scroll-container" ref={scrollContainerRef}>
+        <div className="work-showcase__sticky-stage">
+          <div className="work-showcase__stage-inner">
+            
+            {/* Left Side: Progress & Metadata */}
+            <div className="work-showcase__info-col">
+              <ProgressIndicator
+                projects={projects}
+                activeIndex={activeIndex}
+                progressPercent={progressPercent}
+                onSelectProject={handleSelectProject}
+              />
+              
+              <ProjectContent project={activeProject} />
+            </div>
 
-      {/* ────────────────────────────────────────────────────────
-         PHASE 2: Ember & Oak (Offset Layout - Image Right / Offset Down)
-      ──────────────────────────────────────────────────────── */}
-      {offsetProject && (
-        <div className="exhibit-offset-wrap gsap-reveal">
-          <Link href={offsetProject.href} className="exhibit-offset-link" aria-label={offsetProject.title}>
-            <div className="exhibit-caption-box">
-              <div className="exhibit-meta-row">
-                <span>02 — {offsetProject.category}</span>
-                <span>{offsetProject.year}</span>
-              </div>
-              <h2 className="exhibit-title">{offsetProject.title}</h2>
-              <p className="exhibit-story">{offsetProject.story}</p>
-              <span className="exhibit-view-cta">View case study →</span>
-            </div>
-            <div className="exhibit-img-container">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={offsetProject.image} alt={offsetProject.title} loading="lazy" />
-            </div>
-          </Link>
+            {/* Right Side: Keynote Browser Mockup */}
+            <BrowserMockup projects={projects} activeIndex={activeIndex} />
+
+          </div>
         </div>
-      )}
-
-      {/* Vertical Rhythm Whitespace Pause */}
-      <div className="editorial-spacer editorial-spacer--short" />
-
-      {/* ────────────────────────────────────────────────────────
-         PHASE 3: Lumière Jewels (Cinematic Full-Bleed Layout)
-      ──────────────────────────────────────────────────────── */}
-      {cinematicProject && (
-        <div className="exhibit-cinematic gsap-reveal">
-          <Link href={cinematicProject.href} className="exhibit-item" aria-label={cinematicProject.title}>
-            <div className="exhibit-img-container">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cinematicProject.image} alt={cinematicProject.title} loading="lazy" />
-            </div>
-            <div className="exhibit-caption-box">
-              <div className="exhibit-meta-row">
-                <span>03 — {cinematicProject.category}</span>
-                <span>{cinematicProject.year}</span>
-              </div>
-              <h2 className="exhibit-title">{cinematicProject.title}</h2>
-              <p className="exhibit-story">{cinematicProject.story}</p>
-              <span className="exhibit-view-cta">View case study →</span>
-            </div>
-          </Link>
-        </div>
-      )}
-
-      {/* Vertical Rhythm Whitespace Pause */}
-      <div className="editorial-spacer editorial-spacer--very-long" />
-
-      {/* ────────────────────────────────────────────────────────
-         PHASE 4: Pair (Nexus Centre & Form Studio)
-      ──────────────────────────────────────────────────────── */}
-      {pairProjects.length >= 2 && (
-        <div className="exhibit-pair gsap-reveal">
-          <Link href={pairProjects[0].href} className="exhibit-item" aria-label={pairProjects[0].title}>
-            <div className="exhibit-img-container">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={pairProjects[0].image} alt={pairProjects[0].title} loading="lazy" />
-            </div>
-            <div className="exhibit-caption-box">
-              <div className="exhibit-meta-row">
-                <span>04 — {pairProjects[0].category}</span>
-                <span>{pairProjects[0].year}</span>
-              </div>
-              <h2 className="exhibit-title">{pairProjects[0].title}</h2>
-              <p className="exhibit-story">{pairProjects[0].story}</p>
-              <span className="exhibit-view-cta">View case study →</span>
-            </div>
-          </Link>
-
-          <Link href={pairProjects[1].href} className="exhibit-item" aria-label={pairProjects[1].title}>
-            <div className="exhibit-img-container">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={pairProjects[1].image} alt={pairProjects[1].title} loading="lazy" />
-            </div>
-            <div className="exhibit-caption-box">
-              <div className="exhibit-meta-row">
-                <span>05 — {pairProjects[1].category}</span>
-                <span>{pairProjects[1].year}</span>
-              </div>
-              <h2 className="exhibit-title">{pairProjects[1].title}</h2>
-              <p className="exhibit-story">{pairProjects[1].story}</p>
-              <span className="exhibit-view-cta">View case study →</span>
-            </div>
-          </Link>
-        </div>
-      )}
-
+      </div>
     </section>
   );
 }

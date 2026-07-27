@@ -1,10 +1,13 @@
 :root {
-  --motion-fast:          150ms;
-  --motion-normal:        250ms;
-  --motion-slow:          400ms;
-  --motion-enter:         350ms;
-  --motion-exit:          200ms;
+  --ease-smooth:          cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quad:        cubic-bezier(0.25, 1, 0.5, 1);
+  
+  --duration-fast:        200ms;
+  --duration-medium:      450ms;
+  --duration-slow:        700ms;
+  --duration-hero:        900ms;
 
-  --spring-soft:          cubic-bezier(0.16, 1, 0.3, 1);
-  --spring-medium:        cubic-bezier(0.25, 1, 0.5, 1);
+  --transition-fast:      var(--duration-fast) var(--ease-smooth);
+  --transition-medium:    var(--duration-medium) var(--ease-smooth);
+  --transition-slow:      var(--duration-slow) var(--ease-smooth);
 }

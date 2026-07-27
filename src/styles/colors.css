@@ -5,6 +5,7 @@
   --foreground-secondary: #606368;
   --muted:                #8A8A8A;
   --border:               #EFEFEF;
+  --border-dashed:        rgba(0, 0, 0, 0.10);
   --divider:              #F2F2F2;
   --accent:               #111111;
   --hover:                #000000;
@@ -19,6 +20,7 @@
   --foreground-secondary: #B3B3B3;
   --muted:                #8A8A8A;
   --border:               #262626;
+  --border-dashed:        rgba(255, 255, 255, 0.10);
   --divider:              #1C1C1C;
   --accent:               #FFFFFF;
   --hover:                #FFFFFF;
