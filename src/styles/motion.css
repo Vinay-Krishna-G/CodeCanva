@@ -1,0 +1,10 @@
+:root {
+  --motion-fast:          150ms;
+  --motion-normal:        250ms;
+  --motion-slow:          400ms;
+  --motion-enter:         350ms;
+  --motion-exit:          200ms;
+
+  --spring-soft:          cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-medium:        cubic-bezier(0.25, 1, 0.5, 1);
+}

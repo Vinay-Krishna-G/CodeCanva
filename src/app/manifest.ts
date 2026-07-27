@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'CodeCanva Creative Studio',
-    short_name: 'CodeCanva',
+    name: 'NavYug Creative Studio',
+    short_name: 'NavYug',
     description: 'We design and engineer premium websites and brand identities for growing businesses.',
     start_url: '/',
     display: 'standalone',

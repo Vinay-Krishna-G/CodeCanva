@@ -1,0 +1,14 @@
+:root {
+  --font:                 'Inter', system-ui, sans-serif;
+  --nav-h:                72px;
+  --gutter:               clamp(1.25rem, 5vw, 4.5rem);
+
+  /* Z-Index Hierarchy Layer Stack */
+  --z-background:         1;
+  --z-grid:               2;
+  --z-particles:          3;
+  --z-content:            10;
+  --z-cursor:             100;
+  --z-overlay:            190;
+  --z-navbar:             200;
+}

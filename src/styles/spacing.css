@@ -1,0 +1,5 @@
+:root {
+  --section-gap:          clamp(5rem, 10vw, 8rem);
+  --section-pad-y:        clamp(4.2rem, 8.5svh, 8.5rem);
+  --editorial-gap:        clamp(6rem, 12svh, 8rem);
+}

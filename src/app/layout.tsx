@@ -2,25 +2,27 @@ import type { Metadata } from 'next';
 import './globals.css';
 import './editorial.css';
 import Nav from '@/components/Nav';
+import LenisProvider from '@/components/LenisProvider';
+import MotionProvider from '@/motion/providers/MotionProvider';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://codecanva.com'),
   title: {
-    default: 'CodeCanva — Websites, Branding & AI',
-    template: '%s | CodeCanva',
+    default: 'NavYug — Websites, Branding & AI',
+    template: '%s | NavYug',
   },
   description: 'Bespoke websites, clean brand identities, and custom AI tools engineered for growing brands.',
   openGraph: {
-    title: 'CodeCanva — Websites, Branding & AI',
+    title: 'NavYug — Websites, Branding & AI',
     description: 'Bespoke websites, clean brand identities, and custom AI tools engineered for growing brands.',
     url: 'https://codecanva.com',
-    siteName: 'CodeCanva',
+    siteName: 'NavYug',
     images: [
       {
         url: '/brand/logo.svg',
         width: 220,
         height: 48,
-        alt: 'CodeCanva Logo',
+        alt: 'NavYug Logo',
       },
     ],
     locale: 'en_US',
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CodeCanva — Websites, Branding & AI',
+    title: 'NavYug — Websites, Branding & AI',
     description: 'Bespoke websites, clean brand identities, and custom AI tools engineered for growing brands.',
     images: ['/brand/logo.svg'],
   },
@@ -53,8 +55,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        <Nav />
-        {children}
+        <MotionProvider>
+          <LenisProvider>
+            <Nav />
+            {children}
+          </LenisProvider>
+        </MotionProvider>
       </body>
     </html>
   );

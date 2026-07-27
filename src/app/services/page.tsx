@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Services | CodeCanva',
+  title: 'Services | NavYug',
   description: 'Bespoke web design, brand identity, AI integration, and strategy engineered for intention-driven brands.',
 };
 

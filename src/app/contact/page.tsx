@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Contact | CodeCanva',
-  description: 'Start a conversation with CodeCanva. We design and engineer premium websites for growing brands.',
+  title: 'Contact | NavYug',
+  description: 'Start a conversation with NavYug. We design and engineer premium websites for growing brands.',
 };
 
 export default function ContactPage() {
@@ -70,7 +70,7 @@ export default function ContactPage() {
           Thoughtful products<br />begin with<br />thoughtful conversations.
         </h2>
         <div className="contact-signature">
-          <span>CodeCanva</span>
+          <span>NavYug</span>
           <span className="signature-separator">/</span>
           <span>2026</span>
         </div>

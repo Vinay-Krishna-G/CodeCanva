@@ -54,12 +54,12 @@ export default function Nav() {
       <header className={`nav${scrolled ? ' nav--scrolled' : ''}`}>
         <div className="wrap nav__inner">
 
-          <Link href="/" className="nav__logo" aria-label="CodeCanva — Home">
+          <Link href="/" className="nav__logo" aria-label="NavYug — Home">
             <svg className="nav__logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M 33.5 14 A 15 15 0 1 0 33.5 34" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M 27 24 H 37" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-            <span className="nav__logo-wordmark">CodeCanva</span>
+            <span className="nav__logo-wordmark">NavYug</span>
           </Link>
 
           {/* Desktop Navigation */}

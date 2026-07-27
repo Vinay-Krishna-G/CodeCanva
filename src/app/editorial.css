@@ -1,25 +1,24 @@
 /* ══════════════════════════════════════════════════════════
-   EDITORIAL CODECANVA MAIN STYLESHEET
+   EDITORIAL NAVYUG MAIN STYLESHEET
    Typography, pacing, and layout rhythm.
    Art direction: Quiet, Confident, Intentional, Spacious.
 ══════════════════════════════════════════════════════════ */
 
 /* Soft contrast navigation overrides */
 .nav__logo {
-  color: var(--foreground-secondary) !important;
-  opacity: 0.75;
-  transition: opacity 0.3s ease, color 0.3s ease;
+  color: var(--foreground) !important;
+  opacity: 1.0;
+  transition: opacity 0.2s ease;
 }
 
 .nav__links a {
-  color: var(--foreground-secondary) !important;
-  opacity: 0.65;
-  transition: opacity 0.3s ease, color 0.3s ease;
+  color: var(--foreground) !important;
+  opacity: 0.70;
+  transition: opacity 0.2s ease;
 }
 
 .nav__logo:hover {
-  color: var(--foreground) !important;
-  opacity: 1;
+  opacity: 0.80;
 }
 
 .nav__links a:hover,
@@ -35,12 +34,15 @@
 
 /* Base typography elements */
 .editorial-headline {
-  font-size: clamp(3.5rem, 11vw, 11rem);
+  font-size: clamp(2.75rem, 8.2vw, 8.5rem);
   font-weight: 300;
   letter-spacing: -0.04em;
-  line-height: 0.9;
+  line-height: 0.84;
   display: flex;
   flex-direction: column;
+  /* Constrain width so 'Meaningful / digital / experiences.' wraps into 3 lines
+     and the right half stays clear for the particle canvas */
+  max-width: min(46vw, 600px);
 }
 
 .editorial-headline em {
@@ -109,6 +111,8 @@
   justify-content: flex-end;
   padding-bottom: clamp(2rem, 4svh, 4rem);
   padding-left: clamp(2.5rem, 5vw, 4.5rem);
+  /* Limit body to left side — keeps right 54% clear for particle N */
+  max-width: 50%;
 }
 
 .hero-editorial__foot {

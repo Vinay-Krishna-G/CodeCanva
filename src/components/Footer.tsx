@@ -4,7 +4,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="site-footer">
-      <Link href="/" className="site-footer__logo">CodeCanva</Link>
+      <Link href="/" className="site-footer__logo">NavYug</Link>
       <p className="site-footer__meta">{year}</p>
     </footer>
   );

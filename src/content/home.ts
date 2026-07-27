@@ -1,12 +1,11 @@
 export const heroContent = {
-  studioName: "CodeCanva",
+  studioName: "NavYug",
   role: "Creative Studio",
   established: "Est. 2024",
   headlineLines: [
-    "Beautiful",
-    "products.",
-    "Built properly."
+    "Meaningful",
+    "digital experiences."
   ],
-  description: "CodeCanva builds websites, brand identities, and AI tools for businesses that want to grow with intention.",
+  description: "A strategic digital studio crafting products and tools with precision.",
   ctaText: "Selected Work"
 };

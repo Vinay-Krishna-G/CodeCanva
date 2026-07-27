@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'About | CodeCanva',
+  title: 'About | NavYug',
   description: 'We believe thoughtful design and careful engineering create products people remember.',
 };
 

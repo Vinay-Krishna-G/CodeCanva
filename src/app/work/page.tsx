@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Work | CodeCanva',
-  description: 'Selected case studies by CodeCanva — editorial stories of digital flagships, brands, and tools built for real businesses.',
+  title: 'Work | NavYug',
+  description: 'Selected case studies by NavYug — editorial stories of digital flagships, brands, and tools built for real businesses.',
 };
 
 export default function WorkPage() {
